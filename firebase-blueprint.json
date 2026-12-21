@@ -1,0 +1,443 @@
+{
+  "entities": {
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "Synced study preferences, exam countdown, language script preference, and reminder schedule for a student.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated user UID."
+        },
+        "darkMode": {
+          "type": "boolean",
+          "description": "Whether dark mode is enabled."
+        },
+        "useTeluguScript": {
+          "type": "boolean",
+          "description": "Whether Telugu Unicode script is shown alongside Tenglish."
+        },
+        "examName": {
+          "type": "string",
+          "description": "Target exam name."
+        },
+        "examDateMillis": {
+          "type": "integer",
+          "description": "Epoch milliseconds for target exam date."
+        },
+        "englishLessonIndex": {
+          "type": "integer",
+          "description": "Current Daily 5-Min English lesson index."
+        },
+        "completedEnglishQuizIds": {
+          "type": "array",
+          "description": "Bounded list of completed English quiz IDs."
+        },
+        "remindersEnabled": {
+          "type": "boolean",
+          "description": "Whether daily study reminder notifications are enabled."
+        },
+        "reminderHour": {
+          "type": "integer",
+          "description": "Hour of day (0-23) for daily reminder."
+        },
+        "reminderMinute": {
+          "type": "integer",
+          "description": "Minute of hour (0-59) for daily reminder."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when settings were created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when settings were last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "darkMode",
+        "useTeluguScript",
+        "examName",
+        "examDateMillis",
+        "englishLessonIndex",
+        "completedEnglishQuizIds",
+        "remindersEnabled",
+        "reminderHour",
+        "reminderMinute",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudyBlock": {
+      "title": "StudyBlock",
+      "description": "A weekly study timetable slot synced per student.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string"
+        },
+        "dayOfWeek": {
+          "type": "string",
+          "enum": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+        },
+        "timeSlot": {
+          "type": "string"
+        },
+        "subjectOrSkill": {
+          "type": "string"
+        },
+        "focusType": {
+          "type": "string",
+          "enum": ["College", "Skill", "Exam Prep"]
+        },
+        "completed": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "dayOfWeek",
+        "timeSlot",
+        "subjectOrSkill",
+        "focusType",
+        "completed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LearningLog": {
+      "title": "LearningLog",
+      "description": "A daily learning log entry synced per student.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string"
+        },
+        "dateIso": {
+          "type": "string"
+        },
+        "topic": {
+          "type": "string"
+        },
+        "minutesSpent": {
+          "type": "integer"
+        },
+        "note": {
+          "type": "string"
+        },
+        "confidence": {
+          "type": "string",
+          "enum": ["Confident", "Getting There", "Need Practice"]
+        },
+        "createdAtMillis": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "dateIso",
+        "topic",
+        "minutesSpent",
+        "note",
+        "confidence",
+        "createdAtMillis",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProjectStep": {
+      "title": "ProjectStep",
+      "description": "A practical project checklist step completion state.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "stepIndex": {
+          "type": "integer"
+        },
+        "done": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "projectId",
+        "stepIndex",
+        "done",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DoubtEntry": {
+      "title": "DoubtEntry",
+      "description": "A student's saved question and AI/mentor answer.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string"
+        },
+        "question": {
+          "type": "string"
+        },
+        "answer": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string",
+          "enum": ["ai", "offline_kb", "starter"]
+        },
+        "createdAtMillis": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "question",
+        "answer",
+        "source",
+        "createdAtMillis",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CurriculumItem": {
+      "title": "CurriculumItem",
+      "description": "Published dynamic curriculum lessons, AP SBTET C-23 CME notes, and free resources.",
+      "type": "object",
+      "properties": {
+        "itemType": {
+          "type": "string",
+          "enum": ["topic", "resource", "c23_note"]
+        },
+        "title": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "tenglishNote": {
+          "type": "string"
+        },
+        "teluguUnicodeNote": {
+          "type": "string"
+        },
+        "extraUrl": {
+          "type": "string"
+        },
+        "semesterOrLevel": {
+          "type": "string"
+        },
+        "published": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "itemType",
+        "title",
+        "category",
+        "summary",
+        "tenglishNote",
+        "teluguUnicodeNote",
+        "extraUrl",
+        "semesterOrLevel",
+        "published"
+      ]
+    },
+    "SkillProgress": {
+      "title": "SkillProgress",
+      "description": "Per-user completion status for required skills in the GOALS section.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string"
+        },
+        "skillId": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["NOT_STARTED", "LEARNING", "COMPLETED"]
+        },
+        "updatedAtMillis": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "skillId",
+        "status",
+        "updatedAtMillis",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GuideSession": {
+      "title": "GuideSession",
+      "description": "A saved ChatGPT-style Mitra Guide conversation session.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "createdAtMillis": {
+          "type": "integer"
+        },
+        "updatedAtMillis": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "createdAtMillis",
+        "updatedAtMillis",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GuideMessage": {
+      "title": "GuideMessage",
+      "description": "A single message within a Mitra Guide conversation.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string"
+        },
+        "sessionId": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "model"]
+        },
+        "text": {
+          "type": "string"
+        },
+        "feedback": {
+          "type": "string",
+          "enum": ["none", "like", "dislike"]
+        },
+        "createdAtMillis": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "sessionId",
+        "role",
+        "text",
+        "feedback",
+        "createdAtMillis",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "Per-user preferences and exam countdown settings."
+    },
+    "/users/{userId}/study_blocks/{blockId}": {
+      "schema": { "$ref": "#/entities/StudyBlock" },
+      "description": "Per-user weekly timetable study blocks."
+    },
+    "/users/{userId}/learning_logs/{logId}": {
+      "schema": { "$ref": "#/entities/LearningLog" },
+      "description": "Per-user daily learning log entries."
+    },
+    "/users/{userId}/project_steps/{stepDocId}": {
+      "schema": { "$ref": "#/entities/ProjectStep" },
+      "description": "Per-user practical project step completion flags."
+    },
+    "/users/{userId}/doubts/{doubtId}": {
+      "schema": { "$ref": "#/entities/DoubtEntry" },
+      "description": "Per-user saved Doubt Corner questions and answers."
+    },
+    "/users/{userId}/skill_progress/{skillId}": {
+      "schema": { "$ref": "#/entities/SkillProgress" },
+      "description": "Per-user GOALS required skill progress states."
+    },
+    "/users/{userId}/guide_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/GuideSession" },
+      "description": "Per-user saved Mitra Guide chat sessions."
+    },
+    "/users/{userId}/guide_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/GuideMessage" },
+      "description": "Per-user saved Mitra Guide chat messages."
+    },
+    "/curriculum_items/{itemId}": {
+      "schema": { "$ref": "#/entities/CurriculumItem" },
+      "description": "Read-only published dynamic lessons, resources, and AP SBTET C-23 CME notes."
+    }
+  }
+}

@@ -1,0 +1,354 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidUserSettings(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+             data.darkMode is bool &&
+             data.useTeluguScript is bool &&
+             data.examName is string && data.examName.size() >= 1 && data.examName.size() <= 80 &&
+             data.examDateMillis is int && data.examDateMillis >= 0 &&
+             data.englishLessonIndex is int && data.englishLessonIndex >= 0 && data.englishLessonIndex <= 100 &&
+             data.completedEnglishQuizIds is list && data.completedEnglishQuizIds.size() <= 50 &&
+             (data.completedEnglishQuizIds.size() == 0 || data.completedEnglishQuizIds[0] is string) &&
+             data.remindersEnabled is bool &&
+             data.reminderHour is int && data.reminderHour >= 0 && data.reminderHour <= 23 &&
+             data.reminderMinute is int && data.reminderMinute >= 0 && data.reminderMinute <= 59 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidStudyBlock(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+             data.dayOfWeek is string && data.dayOfWeek in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] &&
+             data.timeSlot is string && data.timeSlot.size() >= 1 && data.timeSlot.size() <= 60 &&
+             data.subjectOrSkill is string && data.subjectOrSkill.size() >= 1 && data.subjectOrSkill.size() <= 120 &&
+             data.focusType is string && data.focusType in ['College', 'Skill', 'Exam Prep'] &&
+             data.completed is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidLearningLog(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+             data.dateIso is string && data.dateIso.size() == 10 && data.dateIso.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+             data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 120 &&
+             data.minutesSpent is int && data.minutesSpent >= 1 && data.minutesSpent <= 600 &&
+             data.note is string && data.note.size() <= 300 &&
+             data.confidence is string && data.confidence in ['Confident', 'Getting There', 'Need Practice'] &&
+             data.createdAtMillis is int && data.createdAtMillis >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidProjectStep(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+             data.projectId is string && data.projectId.size() >= 1 && data.projectId.size() <= 80 &&
+             data.stepIndex is int && data.stepIndex >= 0 && data.stepIndex <= 50 &&
+             data.done is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidDoubtEntry(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+             data.question is string && data.question.size() >= 1 && data.question.size() <= 500 &&
+             data.answer is string && data.answer.size() >= 1 && data.answer.size() <= 8000 &&
+             data.source is string && data.source in ['ai', 'offline_kb', 'starter'] &&
+             data.createdAtMillis is int && data.createdAtMillis >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSkillProgress(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+             data.skillId is string && data.skillId.size() >= 1 && data.skillId.size() <= 64 &&
+             data.status is string && data.status in ['NOT_STARTED', 'LEARNING', 'COMPLETED'] &&
+             data.updatedAtMillis is int && data.updatedAtMillis >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidGuideSession(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.createdAtMillis is int && data.createdAtMillis >= 0 &&
+             data.updatedAtMillis is int && data.updatedAtMillis >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidGuideMessage(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+             data.sessionId is string && data.sessionId.size() >= 1 && data.sessionId.size() <= 128 &&
+             data.role is string && data.role in ['user', 'model'] &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 16000 &&
+             data.feedback is string && data.feedback in ['none', 'like', 'dislike'] &&
+             data.createdAtMillis is int && data.createdAtMillis >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // Per-user settings & subcollections
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'darkMode', 'useTeluguScript', 'examName', 'examDateMillis',
+                         'englishLessonIndex', 'completedEnglishQuizIds', 'remindersEnabled',
+                         'reminderHour', 'reminderMinute', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'darkMode', 'useTeluguScript', 'examName', 'examDateMillis',
+                         'englishLessonIndex', 'completedEnglishQuizIds', 'remindersEnabled',
+                         'reminderHour', 'reminderMinute', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserSettings(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserSettings(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'darkMode', 'useTeluguScript', 'examName', 'examDateMillis',
+                         'englishLessonIndex', 'completedEnglishQuizIds', 'remindersEnabled',
+                         'reminderHour', 'reminderMinute', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /study_blocks/{blockId} {
+        allow get: if isOwner(userId) && isValidId(blockId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(blockId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'dayOfWeek', 'timeSlot', 'subjectOrSkill',
+                           'focusType', 'completed', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'dayOfWeek', 'timeSlot', 'subjectOrSkill',
+                           'focusType', 'completed', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidStudyBlock(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(blockId) &&
+                         isValidStudyBlock(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'dayOfWeek', 'timeSlot', 'subjectOrSkill', 'focusType', 'completed', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(blockId);
+      }
+
+      match /learning_logs/{logId} {
+        allow get: if isOwner(userId) && isValidId(logId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(logId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'dateIso', 'topic', 'minutesSpent', 'note',
+                           'confidence', 'createdAtMillis', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'dateIso', 'topic', 'minutesSpent', 'note',
+                           'confidence', 'createdAtMillis', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidLearningLog(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(logId) &&
+                         isValidLearningLog(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().createdAtMillis == existing().createdAtMillis &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'dateIso', 'topic', 'minutesSpent', 'note', 'confidence', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(logId);
+      }
+
+      match /project_steps/{stepDocId} {
+        allow get: if isOwner(userId) && isValidId(stepDocId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(stepDocId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'projectId', 'stepIndex', 'done', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'projectId', 'stepIndex', 'done', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidProjectStep(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(stepDocId) &&
+                         isValidProjectStep(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().projectId == existing().projectId &&
+                         incoming().stepIndex == existing().stepIndex &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'done', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(stepDocId);
+      }
+
+      match /doubts/{doubtId} {
+        allow get: if isOwner(userId) && isValidId(doubtId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(doubtId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'question', 'answer', 'source', 'createdAtMillis', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'question', 'answer', 'source', 'createdAtMillis', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidDoubtEntry(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(doubtId) &&
+                         isValidDoubtEntry(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().createdAtMillis == existing().createdAtMillis &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'question', 'answer', 'source', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(doubtId);
+      }
+
+      match /skill_progress/{skillId} {
+        allow get: if isOwner(userId) && isValidId(skillId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(skillId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'skillId', 'status', 'updatedAtMillis', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'skillId', 'status', 'updatedAtMillis', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidSkillProgress(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(skillId) &&
+                         isValidSkillProgress(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().skillId == existing().skillId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'status', 'updatedAtMillis', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(skillId);
+      }
+
+      match /guide_sessions/{sessionId} {
+        allow get: if isOwner(userId) && isValidId(sessionId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(sessionId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'title', 'createdAtMillis', 'updatedAtMillis', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'title', 'createdAtMillis', 'updatedAtMillis', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidGuideSession(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(sessionId) &&
+                         isValidGuideSession(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().createdAtMillis == existing().createdAtMillis &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'updatedAtMillis', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(sessionId);
+      }
+
+      match /guide_messages/{messageId} {
+        allow get: if isOwner(userId) && isValidId(messageId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(messageId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'sessionId', 'role', 'text', 'feedback',
+                           'createdAtMillis', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'sessionId', 'role', 'text', 'feedback',
+                           'createdAtMillis', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidGuideMessage(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(messageId) &&
+                         isValidGuideMessage(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().sessionId == existing().sessionId &&
+                         incoming().role == existing().role &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().createdAtMillis == existing().createdAtMillis &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'text', 'feedback', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(messageId);
+      }
+    }
+
+    // Read-only published dynamic curriculum items (admin-managed; client reads published == true only)
+    match /curriculum_items/{itemId} {
+      allow get: if isSignedIn() && isValidId(itemId) && existing().published == true;
+      allow list: if isSignedIn() && existing().published == true;
+      allow create, update, delete: if false;
+    }
+  }
+}

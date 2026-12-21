@@ -1,0 +1,6 @@
+{
+  "name": "DiplomaMitra",
+  "description": "A free, friendly learning companion for Telugu-speaking diploma students with simple Tenglish explanations, career roadmaps, free resources, projects, English practice, study planner, progress tracker, and offline export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
