@@ -5,8 +5,11 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 PROMPTS_DIR = (BASE_DIR / "prompts").resolve()
+load_dotenv(BASE_DIR / ".env")
 
 
 @dataclass(frozen=True)

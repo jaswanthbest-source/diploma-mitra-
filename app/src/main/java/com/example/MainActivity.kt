@@ -104,9 +104,7 @@ import com.example.ui.theme.DiplomaMitraTheme
 import com.example.ui.theme.SuccessEmerald
 import com.example.util.OfflineExporter
 import com.example.util.configureAppCheck
-import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseUser
-import com.google.firebase.auth.auth
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -143,12 +141,13 @@ fun DiplomaMitraRoot() {
   val coroutineScope = rememberCoroutineScope()
   val credentialManager = remember(context) { CredentialManager.create(context) }
 
-  val authFlow = remember { Firebase.auth.authStateFlow() }
-  val currentUser by authFlow.collectAsStateWithLifecycle(initialValue = Firebase.auth.currentUser)
+  val firebaseAuth = remember { com.example.auth.getFirebaseAuthOrNull() }
+  val authFlow = remember(firebaseAuth) { firebaseAuth?.authStateFlow() ?: kotlinx.coroutines.flow.flowOf(null) }
+  val currentUser by authFlow.collectAsStateWithLifecycle(initialValue = firebaseAuth?.currentUser)
   var continueOffline by rememberSaveable { mutableStateOf(false) }
 
-  LaunchedEffect(Unit) {
-    if (Firebase.auth.currentUser == null) {
+  LaunchedEffect(firebaseAuth) {
+    if (firebaseAuth != null && firebaseAuth.currentUser == null) {
       attemptAutoSignIn(
         context = context,
         credentialManager = credentialManager,

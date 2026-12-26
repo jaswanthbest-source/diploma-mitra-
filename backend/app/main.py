@@ -116,7 +116,31 @@ async def chat_endpoint(
 
   # Check non-personal FAQ cache first (skipped when query mentions personal schedule actions).
   lower_msg = payload.message.lower()
-  personal_keywords = ("my slot", "my timetable", "add slot", "schedule", "tomorrow", "mon ", "tue ")
+  personal_keywords = (
+    "my slot",
+    "my timetable",
+    "timetable",
+    "study slot",
+    "add slot",
+    "create slot",
+    "schedule",
+    "today",
+    "tomorrow",
+    "mon ",
+    "tue ",
+    "wed ",
+    "thu ",
+    "fri ",
+    "sat ",
+    "sun ",
+    "monday",
+    "tuesday",
+    "wednesday",
+    "thursday",
+    "friday",
+    "saturday",
+    "sunday",
+  )
   can_use_cache = not any(kw in lower_msg for kw in personal_keywords)
 
   if can_use_cache:
