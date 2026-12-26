@@ -2,9 +2,7 @@ package com.example.data.chatbot
 
 import com.example.BuildConfig
 import com.google.android.gms.tasks.Tasks
-import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.auth.auth
 import com.squareup.moshi.Moshi
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
@@ -15,12 +13,12 @@ import retrofit2.converter.moshi.MoshiConverterFactory
 import java.util.concurrent.TimeUnit
 
 class FirebaseAuthInterceptor(
-  private val authProvider: () -> FirebaseAuth = { Firebase.auth },
+  private val authProvider: () -> FirebaseAuth? = { com.example.auth.getFirebaseAuthOrNull() },
 ) : Interceptor {
 
   override fun intercept(chain: Interceptor.Chain): Response {
     val original = chain.request()
-    val user = authProvider().currentUser
+    val user = authProvider()?.currentUser
     val token =
       if (user != null) {
         runCatching { Tasks.await(user.getIdToken(false), 5, TimeUnit.SECONDS).token }.getOrNull()

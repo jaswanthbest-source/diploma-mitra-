@@ -152,3 +152,47 @@ def test_rest_tool_executor_validates_and_calls_endpoints():
     assert c23["count"] == 1
 
   asyncio.run(_run())
+
+
+def test_health_and_planner_slot_crud():
+  app.dependency_overrides[verify_firebase_token] = lambda: AuthenticatedUser(uid="user-crud")
+  client = TestClient(app)
+
+  health = client.get("/health")
+  assert health.status_code == 200
+  assert health.json() == {"status": "ok"}
+
+  created = client.post(
+    "/api/v1/planner/slots",
+    headers={"Authorization": "Bearer tok"},
+    json={
+      "day_of_week": "Wed",
+      "time_slot": "06:00 PM - 07:00 PM",
+      "subject_or_skill": "Python Basics",
+      "focus_type": "Skill",
+    },
+  )
+  assert created.status_code == 201
+  slot_id = created.json()["slot"]["id"]
+  assert created.json()["slot"]["completed"] is False
+
+  updated = client.patch(
+    f"/api/v1/planner/slots/{slot_id}",
+    headers={"Authorization": "Bearer tok"},
+    json={"completed": True},
+  )
+  assert updated.status_code == 200
+  assert updated.json()["slot"]["completed"] is True
+
+  deleted = client.delete(
+    f"/api/v1/planner/slots/{slot_id}",
+    headers={"Authorization": "Bearer tok"},
+  )
+  assert deleted.status_code == 200
+  assert deleted.json()["status"] == "deleted"
+
+  missing = client.delete(
+    f"/api/v1/planner/slots/{slot_id}",
+    headers={"Authorization": "Bearer tok"},
+  )
+  assert missing.status_code == 404

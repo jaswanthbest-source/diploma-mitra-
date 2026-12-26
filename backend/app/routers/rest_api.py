@@ -5,7 +5,7 @@ from collections import defaultdict
 from typing import Literal
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 
 from app.auth import AuthenticatedUser, verify_firebase_token
@@ -44,6 +44,14 @@ class StudySlotCreate(BaseModel):
   time_slot: str = Field(min_length=3, max_length=40)
   subject_or_skill: str = Field(min_length=2, max_length=80)
   focus_type: Literal["College", "Skill", "Exam Prep"] = "College"
+
+
+class StudySlotUpdate(BaseModel):
+  day_of_week: Literal["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] | None = None
+  time_slot: str | None = Field(default=None, min_length=3, max_length=40)
+  subject_or_skill: str | None = Field(default=None, min_length=2, max_length=80)
+  focus_type: Literal["College", "Skill", "Exam Prep"] | None = None
+  completed: bool | None = None
 
 
 @router.get("/curriculum/search")
@@ -91,6 +99,7 @@ async def create_study_slot(
     "time_slot": payload.time_slot.strip(),
     "subject_or_skill": payload.subject_or_skill.strip(),
     "focus_type": payload.focus_type,
+    "completed": False,
   }
   async with _planner_lock:
     user_list = _planner_slots_by_user[user.uid]
@@ -98,3 +107,42 @@ async def create_study_slot(
       user_list.pop(0)
     user_list.append(slot)
   return {"status": "created", "slot": slot}
+
+
+@router.patch("/planner/slots/{slot_id}")
+async def update_study_slot(
+  slot_id: str,
+  payload: StudySlotUpdate,
+  user: AuthenticatedUser = Depends(verify_firebase_token),
+) -> dict:
+  async with _planner_lock:
+    user_list = _planner_slots_by_user[user.uid]
+    target = next((s for s in user_list if s["id"] == slot_id), None)
+    if target is None:
+      raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Study slot not found.")
+    if payload.day_of_week is not None:
+      target["day_of_week"] = payload.day_of_week
+    if payload.time_slot is not None:
+      target["time_slot"] = payload.time_slot.strip()
+    if payload.subject_or_skill is not None:
+      target["subject_or_skill"] = payload.subject_or_skill.strip()
+    if payload.focus_type is not None:
+      target["focus_type"] = payload.focus_type
+    if payload.completed is not None:
+      target["completed"] = payload.completed
+    updated = dict(target)
+  return {"status": "updated", "slot": updated}
+
+
+@router.delete("/planner/slots/{slot_id}")
+async def delete_study_slot(
+  slot_id: str,
+  user: AuthenticatedUser = Depends(verify_firebase_token),
+) -> dict:
+  async with _planner_lock:
+    user_list = _planner_slots_by_user[user.uid]
+    idx = next((i for i, s in enumerate(user_list) if s["id"] == slot_id), None)
+    if idx is None:
+      raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Study slot not found.")
+    user_list.pop(idx)
+  return {"status": "deleted", "id": slot_id}

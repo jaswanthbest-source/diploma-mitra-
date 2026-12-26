@@ -209,6 +209,7 @@ fun DiplomaMitraRoot() {
                 GuideChatViewModel(
                   repository = repository,
                   aiRepository = MitraGuideAiRepository(),
+                  backendRepository = com.example.data.chatbot.GuideChatRepository(),
                 )
               }
             },
