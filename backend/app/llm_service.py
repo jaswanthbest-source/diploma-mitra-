@@ -31,61 +31,61 @@ def _build_tool_declarations() -> list[types.Tool]:
   search_decl = types.FunctionDeclaration(
     name="search_c23_curriculum",
     description="Search AP SBTET C-23 Computer Engineering subjects by semester or topic keyword.",
-    parameters_json_schema={
-      "type": "object",
-      "properties": {
-        "semester": {
-          "type": "string",
-          "enum": ["All", "Sem 3", "Sem 4", "Sem 5", "Sem 6"],
-          "description": "Semester filter.",
-        },
-        "keyword": {
-          "type": "string",
-          "description": "Optional subject code or topic keyword such as DBMS, Java, 8086, Android.",
-        },
+    parameters=types.Schema(
+      type=types.Type.OBJECT,
+      properties={
+        "semester": types.Schema(
+          type=types.Type.STRING,
+          enum=["All", "Sem 3", "Sem 4", "Sem 5", "Sem 6"],
+          description="Semester filter.",
+        ),
+        "keyword": types.Schema(
+          type=types.Type.STRING,
+          description="Optional subject code or topic keyword such as DBMS, Java, 8086, Android.",
+        ),
       },
-    },
+    ),
   )
 
   get_slots_decl = types.FunctionDeclaration(
     name="get_study_slots",
     description="Fetch the signed-in student's study timetable slots from the server planner.",
-    parameters_json_schema={
-      "type": "object",
-      "properties": {
-        "day_of_week": {
-          "type": "string",
-          "enum": ["All", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-        },
+    parameters=types.Schema(
+      type=types.Type.OBJECT,
+      properties={
+        "day_of_week": types.Schema(
+          type=types.Type.STRING,
+          enum=["All", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+        ),
       },
-    },
+    ),
   )
 
   create_slot_decl = types.FunctionDeclaration(
     name="create_study_slot",
     description="Add a new study session slot to the student's server timetable.",
-    parameters_json_schema={
-      "type": "object",
-      "required": ["day_of_week", "time_slot", "subject_or_skill"],
-      "properties": {
-        "day_of_week": {
-          "type": "string",
-          "enum": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-        },
-        "time_slot": {
-          "type": "string",
-          "description": "Time window such as 07:00 PM - 08:00 PM.",
-        },
-        "subject_or_skill": {
-          "type": "string",
-          "description": "Subject or topic to study.",
-        },
-        "focus_type": {
-          "type": "string",
-          "enum": ["College", "Skill", "Exam Prep"],
-        },
+    parameters=types.Schema(
+      type=types.Type.OBJECT,
+      required=["day_of_week", "time_slot", "subject_or_skill"],
+      properties={
+        "day_of_week": types.Schema(
+          type=types.Type.STRING,
+          enum=["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+        ),
+        "time_slot": types.Schema(
+          type=types.Type.STRING,
+          description="Time window such as 07:00 PM - 08:00 PM.",
+        ),
+        "subject_or_skill": types.Schema(
+          type=types.Type.STRING,
+          description="Subject or topic to study.",
+        ),
+        "focus_type": types.Schema(
+          type=types.Type.STRING,
+          enum=["College", "Skill", "Exam Prep"],
+        ),
       },
-    },
+    ),
   )
 
   return [types.Tool(function_declarations=[search_decl, get_slots_decl, create_slot_decl])]

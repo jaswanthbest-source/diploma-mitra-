@@ -91,6 +91,36 @@ open class GuideChatRepository(
     }
   }
 
+  open suspend fun checkHealth(): Result<HealthResponse> =
+    runCatching { apiService.checkHealth() }
+
+  open suspend fun searchCurriculum(
+    semester: String = "All",
+    keyword: String = "",
+  ): Result<CurriculumSearchResponse> =
+    runCatching { apiService.searchCurriculum(semester = semester, keyword = keyword) }
+
+  open suspend fun listStudySlots(
+    dayOfWeek: String = "All",
+  ): Result<StudySlotListResponse> =
+    runCatching { apiService.listStudySlots(dayOfWeek = dayOfWeek) }
+
+  open suspend fun createStudySlot(
+    request: StudySlotCreateRequest,
+  ): Result<StudySlotMutationResponse> =
+    runCatching { apiService.createStudySlot(request) }
+
+  open suspend fun updateStudySlot(
+    slotId: String,
+    request: StudySlotUpdateRequest,
+  ): Result<StudySlotMutationResponse> =
+    runCatching { apiService.updateStudySlot(slotId, request) }
+
+  open suspend fun deleteStudySlot(
+    slotId: String,
+  ): Result<StudySlotDeleteResponse> =
+    runCatching { apiService.deleteStudySlot(slotId) }
+
   private fun parseServerDetail(httpException: HttpException): String? {
     return runCatching {
       val raw = httpException.response()?.errorBody()?.string() ?: return null

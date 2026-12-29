@@ -19,3 +19,15 @@ debug.keystore
 .android-preview/
 *-debug.log
 
+# Firebase & signing secrets
+app/google-services.json
+*.jks
+*.keystore
+debug.keystore.base64
+
+# Backend Python artifacts & local env
+backend/.env
+backend/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/

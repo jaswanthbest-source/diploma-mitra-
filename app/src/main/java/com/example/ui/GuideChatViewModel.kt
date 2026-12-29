@@ -7,6 +7,8 @@ import com.example.data.DiplomaRepository
 import com.example.data.ai.ChatTurn
 import com.example.data.ai.MitraGuideAiRepository
 import com.example.data.ai.MitraGuideStreamEvent
+import com.example.data.chatbot.GuideChatRepository
+import com.example.data.chatbot.GuideChatResult
 import com.example.data.local.GuideMessageEntity
 import com.example.data.local.GuideSessionEntity
 import kotlinx.coroutines.CancellationException
@@ -85,6 +87,7 @@ private fun newGuideId(prefix: String): String =
 class GuideChatViewModel(
   private val repository: DiplomaRepository? = null,
   private val aiRepository: MitraGuideAiRepository = MitraGuideAiRepository(),
+  private val backendRepository: GuideChatRepository? = null,
 ) : ViewModel() {
 
   private val _uiState = MutableStateFlow(GuideChatUiState())
@@ -463,6 +466,52 @@ class GuideChatViewModel(
         } catch (e: CancellationException) {
           throw e
         } catch (e: Exception) {
+          Log.w(TAG, "Mitra Guide Gemini error; checking backend API fallback", e)
+          val backend = backendRepository
+          if (backend != null) {
+            when (val backendResult = backend.sendChatMessage(prompt)) {
+              is GuideChatResult.Success -> {
+                _uiState.update { state ->
+                  state.copy(
+                    messages =
+                      state.messages.map { msg ->
+                        if (msg.id == assistantMsgId) {
+                          msg.copy(text = backendResult.reply, isStreaming = false)
+                        } else {
+                          msg
+                        }
+                      },
+                    isStreaming = false,
+                    errorMessage = null,
+                    canRetry = false,
+                    lastFailedMessage = null,
+                  )
+                }
+                persistAssistantMessage(
+                  sessionId = sessionId,
+                  sessionTitle = sessionTitle,
+                  messageId = assistantMsgId,
+                  text = backendResult.reply,
+                  feedback = "none",
+                  timestampMillis = assistantTimestamp,
+                )
+                return@launch
+              }
+              is GuideChatResult.Failure -> {
+                Log.w(TAG, "Backend API fallback failed: ${backendResult.message}")
+                removeEmptyStreamingPlaceholder(assistantMsgId)
+                _uiState.update {
+                  it.copy(
+                    isStreaming = false,
+                    errorMessage = e.localizedMessage ?: backendResult.message,
+                    canRetry = backendResult.canRetry,
+                    lastFailedMessage = prompt,
+                  )
+                }
+                return@launch
+              }
+            }
+          }
           Log.e(TAG, "Mitra Guide Gemini error", e)
           removeEmptyStreamingPlaceholder(assistantMsgId)
           _uiState.update {
